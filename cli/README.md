@@ -101,3 +101,21 @@ and rerun the same command. Do not reuse completed output directories after
 changing inputs or thresholds. See [docs/RELEASE.md](docs/RELEASE.md) for local
 Conda builds, release archive hashes, license notices and Bioconda PR
 preparation.
+
+### Catalog multi-hit correction (1.0.1 build 1 patch)
+
+The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
+listed family. This checkout defaults to `--duplicate-policy best`. Check
+`bileactome catalog run --help` for this option before reanalysis.
+Step 2 keeps one representative domain per gene and family. Step 5 ranks
+full-sequence E-value (ascending), full bit score (descending), independent
+domain E-value (ascending), domain bit score (descending), then family name
+for exact ties. This is a ranking rule, not experimental confirmation of function.
+The map retains alternative families. The merged table contains only gene ID,
+function and sample abundances. Use `first` to reproduce build 0. With `all`,
+each family receives the full gene abundance and sums can double count genes.
+
+Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone
+users can rerun Step 2 from the saved domtblout files, verify the extracted CDS
+against the original and reuse Step 4 RPKM for Steps 5 and 6. An ambiguous
+two-column map alone cannot recover the best hit. MAG counting is unchanged.

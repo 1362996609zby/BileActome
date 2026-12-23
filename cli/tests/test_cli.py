@@ -13,4 +13,5 @@ def test_catalog_defaults():
     assert args.evalue == 1e-3
     assert args.dom_evalue == 1e-3
     assert args.epsilon == 1e-12
+    assert args.duplicate_policy == "best"
 

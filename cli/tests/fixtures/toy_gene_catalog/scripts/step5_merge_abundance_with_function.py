@@ -13,7 +13,7 @@ or
     Gene<TAB>sample_abundance
 
 Expected function map format:
-    gene_id<TAB>function
+    gene_id<TAB>function followed by Step 2 HMM statistics
 
 Output format:
     gene_id | function | sample1 | sample2 | ...
@@ -28,6 +28,7 @@ Example:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -92,12 +93,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--duplicate-policy",
-        choices=["first", "all"],
-        default="first",
+        choices=["best", "first", "all"],
+        default="best",
         help=(
             "How to handle genes mapped to multiple functions. "
-            "first keeps the first gene-function pair; all keeps all gene-function pairs and may duplicate gene rows. "
-            "Default: first."
+            "best selects the smallest full-sequence E-value, then highest score; "
+            "first preserves order-dependent legacy behavior; all retains all pairs. "
+            "Default: best."
         )
     )
     parser.add_argument(
@@ -118,32 +120,44 @@ def ensure_overwrite(path: Optional[Path], force: bool) -> None:
 def read_function_map(path: Path, duplicate_policy: str) -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(f"Function map not found: {path}")
-
-    # Header is expected, but this also works for a simple two-column TSV.
     fmap = pd.read_csv(path, sep="\t", dtype=str)
     if fmap.shape[1] < 2:
-        raise ValueError("Function map must contain at least two columns: gene_id and function.")
-
-    # Normalize common column-name variants.
-    cols = list(fmap.columns)
-    gene_col = "gene_id" if "gene_id" in cols else cols[0]
-    func_col = "function" if "function" in cols else cols[1]
-    fmap = fmap[[gene_col, func_col]].rename(columns={gene_col: "gene_id", func_col: "function"})
-    fmap = fmap.dropna(subset=["gene_id", "function"])
-    fmap["gene_id"] = fmap["gene_id"].astype(str)
-    fmap["function"] = fmap["function"].astype(str)
-
+        raise ValueError("Expected at least two mapping columns")
+    if not {"gene_id", "function"}.issubset(fmap.columns):
+        fmap = fmap.rename(columns=dict(zip(fmap.columns[:2], ["gene_id", "function"])))
+    if fmap[["gene_id", "function"]].isna().any().any():
+        raise ValueError("Missing gene ID or function in mapping table")
     before = len(fmap)
-    if duplicate_policy == "first":
+    if duplicate_policy == "best":
+        required = ["full_evalue", "full_score", "domain_evalue", "domain_score"]
+        if not set(required).issubset(fmap.columns):
+            if fmap["gene_id"].duplicated().any():
+                raise ValueError("Ambiguous legacy map. Rerun Step 2 for HMM scores or select first/all explicitly.")
+            return fmap.set_index("gene_id")[["function"]]
+        for column in required:
+            fmap[column] = fmap[column].astype(float)
+            if not fmap[column].map(math.isfinite).all():
+                raise ValueError(f"Invalid values in {column}")
+            if column.endswith("evalue") and (fmap[column] < 0).any():
+                raise ValueError(f"Negative E-value in {column}")
+        fmap = fmap.sort_values(
+            ["gene_id", "full_evalue", "full_score", "domain_evalue", "domain_score", "function"],
+            ascending=[True, True, False, True, False, True],
+            kind="mergesort",
+        )
         fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
-    else:
+    elif duplicate_policy == "first":
+        print("[WARNING] duplicate-policy=first is order-dependent and retained for legacy compatibility.")
+        fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
+    elif duplicate_policy == "all":
+        print("[WARNING] duplicate-policy=all may count one gene abundance in multiple families.")
         fmap = fmap.drop_duplicates(subset=["gene_id", "function"], keep="first")
+    else:
+        raise ValueError(f"Unknown duplicate policy: {duplicate_policy}")
     after = len(fmap)
-
     if before != after:
         print(f"[INFO] Removed {before - after} duplicated mapping rows using policy: {duplicate_policy}")
-
-    return fmap.set_index("gene_id")
+    return fmap.set_index("gene_id")[["function"]]
 
 
 def read_abundance_file(path: Path, sample_suffix: str, gene_col_candidates: List[str]) -> pd.DataFrame:

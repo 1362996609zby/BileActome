@@ -408,14 +408,11 @@ gene_to_function.tsv
 gene_to_function.tsv.missing_ids.txt
 ```
 
-`gene_to_function.tsv` format:
+`gene_to_function.tsv` columns (one representative domain per gene and family)
 
-```text
-gene_id    function
-gene0001   BaiCD_final
-gene0002   BSH_g_final
-gene0003   7ahsdh_nadh_final
-```
+    gene_id  function  full_evalue  full_score  domain_evalue  domain_score  ali_from  ali_to
+
+The domain E-value is independent (i-Evalue). Coordinates are inclusive sequence positions.
 
 ### Notes
 
@@ -644,7 +641,7 @@ python scripts/step5_merge_abundance_with_function.py \
 | `--out-xlsx` | Output Excel file | Required |
 | `--out-tsv` | Optional TSV output | None |
 | `--join` | Join mode: `inner`, `left`, `outer` | `inner` |
-| `--duplicate-policy` | How to handle genes mapped to multiple functions | `first` |
+| `--duplicate-policy` | How to handle genes mapped to multiple functions | `best` |
 | `--force` | Overwrite existing outputs | Off |
 
 ### Expected outputs
@@ -665,7 +662,24 @@ gene0002   BSH_G       0.00       3.14       1.23
 ### Notes
 
 - The default `inner` join keeps only genes with functional annotation.
-- If one gene is assigned to multiple functions, the default policy keeps the first assignment. Use `--duplicate-policy all` if multi-function assignments should be retained.
+### Catalog multi-hit correction (1.0.1 build 1 patch)
+
+The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
+listed family. This checkout defaults to `--duplicate-policy best`. Check
+`bileactome catalog run --help` for this option before reanalysis.
+Step 2 keeps one representative domain per gene and family. Step 5 ranks
+full-sequence E-value (ascending), full bit score (descending), independent
+domain E-value (ascending), domain bit score (descending), then family name
+for exact ties. This is a ranking rule, not experimental confirmation of function.
+The map retains alternative families. The merged table contains only gene ID,
+function and sample abundances. Use `first` to reproduce build 0. With `all`,
+each family receives the full gene abundance and sums can double count genes.
+
+Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone
+users can rerun Step 2 from the saved domtblout files, verify the extracted CDS
+against the original and reuse Step 4 RPKM for Steps 5 and 6. An ambiguous
+two-column map alone cannot recover the best hit. MAG counting is unchanged.
+
 
 ---
 

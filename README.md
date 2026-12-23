@@ -146,14 +146,25 @@ terminal logo. It does not replace the paper workflows above or change
 the licenses of the original resources. Linux x86_64 (including WSL2)
 is the currently validated platform.
 
-### Installation before Bioconda acceptance
+### Catalog multi-hit correction (1.0.1 build 1 patch)
 
-The [GitHub release](https://github.com/1362996609zby/BileActome/releases/tag/cli-v1.0.1)
-provides a source archive and Python wheel for installation and Bioconda builds.
-**Official Bioconda availability is pending recipe review and acceptance.**
-The submitted recipe is tracked in [Bioconda PR #70193](https://github.com/bioconda/bioconda-recipes/pull/70193).
-Do not expect `conda install bileactome` to work until the package is published
-in that channel. No PyPI release is claimed here either.
+The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
+listed family. This checkout defaults to `--duplicate-policy best`. Check
+`bileactome catalog run --help` for this option before reanalysis.
+Step 2 keeps one representative domain per gene and family. Step 5 ranks
+full-sequence E-value (ascending), full bit score (descending), independent
+domain E-value (ascending), domain bit score (descending), then family name
+for exact ties. This is a ranking rule, not experimental confirmation of function.
+The map retains alternative families. The merged table contains only gene ID,
+function and sample abundances. Use `first` to reproduce build 0. With `all`,
+each family receives the full gene abundance and sums can double count genes.
+
+Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone
+users can rerun Step 2 from the saved domtblout files, verify the extracted CDS
+against the original and reuse Step 4 RPKM for Steps 5 and 6. An ambiguous
+two-column map alone cannot recover the best hit. MAG counting is unchanged.
+
+### Installation
 
 For the published source archive, create an isolated environment first:
 
@@ -176,7 +187,7 @@ constraints include Python 3.10-3.12, Bash 4+, HMMER 3.4.x, Prodigal
 with Python 3.11, HMMER 3.4, Prodigal 2.6.3, and Bowtie2 2.5.4.
 See [the pinned reference environment](cli/environment.release.yml).
 
-After official Bioconda publication, the intended installation is:
+Install from Bioconda and check the build with `conda list bileactome`:
 
 ```bash
 mamba create -n bileactome --strict-channel-priority -c conda-forge -c bioconda bileactome=1.0.1

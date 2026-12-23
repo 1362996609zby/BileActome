@@ -17,7 +17,7 @@ Typical inputs
 Outputs
 -------
 1. target_cds.fa: CDS sequences matched to any HMM family
-2. gene_to_function.tsv: mapping table with columns gene_id and function
+2. gene_to_function.tsv: one row per gene and family with full and domain scores
 3. missing_ids.txt: matched IDs not found in the CDS FASTA, useful for checking
    protein/CDS ID compatibility
 """
@@ -25,6 +25,7 @@ Outputs
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import re
 import sys
@@ -120,14 +121,19 @@ def function_name_from_file(path: Path, strip_suffix: str) -> str:
     return path.stem
 
 
+# Smaller tuples win. Negate bit scores to rank higher scores first.
+Hit = Tuple[float, float, float, float, int, int]
+Hits = Dict[str, Dict[str, Hit]]
+
+
 def parse_domtblout(
     result_files: Iterable[Path],
     strip_suffix: str,
     hmmer_program: str,
     id_regex: Optional[str],
-) -> Dict[str, Set[str]]:
-    """Parse HMMER domtblout files and return gene_id -> set(functions)."""
-    matched: Dict[str, Set[str]] = defaultdict(set)
+) -> Hits:
+    """Parse HMMER domtblout files and return the strongest domain per gene/family."""
+    matched: Hits = defaultdict(dict)
 
     # domtblout columns are whitespace separated. For hmmscan, query name is field 4
     # (0-based index 3). For hmmsearch, target name is field 1 (0-based index 0).
@@ -136,14 +142,25 @@ def parse_domtblout(
     for result_file in result_files:
         function = function_name_from_file(result_file, strip_suffix)
         with result_file.open("r", encoding="utf-8", errors="replace") as handle:
-            for line in handle:
+            for number, line in enumerate(handle, 1):
                 if not line.strip() or line.startswith("#"):
                     continue
                 fields = line.strip().split()
-                if len(fields) <= gene_idx:
-                    continue
+                try:
+                    # domtblout has 22 fixed fields for both programs.
+                    # Use independent domain E (not conditional E) and sequence coordinates.
+                    if len(fields) < 22:
+                        raise ValueError("incomplete domtblout row")
+                    hit = (float(fields[6]), -float(fields[7]), float(fields[12]),
+                           -float(fields[13]), int(fields[17]), int(fields[18]))
+                    if not all(map(math.isfinite, hit[:4])) or min(hit[0], hit[2]) < 0:
+                        raise ValueError("invalid score or E-value")
+                except ValueError as exc:
+                    raise ValueError(f"{result_file}:{number}: {exc}") from exc
                 gene_id = normalize_id(fields[gene_idx], id_regex)
-                matched[gene_id].add(function)
+                families = matched[gene_id]
+                if function not in families or hit < families[function]:
+                    families[function] = hit
 
     return matched
 
@@ -161,7 +178,7 @@ def ensure_output_paths(args: argparse.Namespace) -> None:
 
 def extract_cds(
     cds_fasta: str,
-    matched: Dict[str, Set[str]],
+    matched: Hits,
     out_cds: str,
     id_regex: Optional[str],
 ) -> Tuple[int, Set[str]]:
@@ -185,19 +202,21 @@ def extract_cds(
     return n_written, found
 
 
-def write_mapping(matched: Dict[str, Set[str]], found: Set[str], out_map: str) -> int:
+def write_mapping(matched: Hits, found: Set[str], out_map: str) -> int:
     """Write gene-to-function mapping for IDs found in the CDS FASTA."""
     n_rows = 0
     with open(out_map, "w", encoding="utf-8") as handle:
-        handle.write("gene_id\tfunction\n")
+        handle.write("gene_id\tfunction\tfull_evalue\tfull_score\tdomain_evalue\tdomain_score\tali_from\tali_to\n")
         for gene_id in sorted(found):
             for function in sorted(matched[gene_id]):
-                handle.write(f"{gene_id}\t{function}\n")
+                e, neg_score, ie, neg_bits, start, end = matched[gene_id][function]
+                row = (gene_id, function, e, -neg_score, ie, -neg_bits, start, end)
+                handle.write("\t".join(map(str, row)) + "\n")
                 n_rows += 1
     return n_rows
 
 
-def write_missing(matched: Dict[str, Set[str]], found: Set[str], out_missing: str) -> int:
+def write_missing(matched: Hits, found: Set[str], out_missing: str) -> int:
     """Write matched IDs that were not found in the CDS FASTA."""
     missing = sorted(set(matched) - found)
     with open(out_missing, "w", encoding="utf-8") as handle:

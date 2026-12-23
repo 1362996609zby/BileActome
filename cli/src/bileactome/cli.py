@@ -78,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
     catalog_run.add_argument("--evalue", type=positive_float, default=1e-3)
     catalog_run.add_argument("--dom-evalue", type=positive_float, default=1e-3)
     catalog_run.add_argument("--epsilon", type=positive_float, default=1e-12)
+    catalog_run.add_argument(
+        "--duplicate-policy", choices=["best", "first", "all"], default="best",
+        help="best ranks full E and score, then domain i-E and score (default). "
+             "first reproduces legacy order. all can count abundance multiple times.",
+    )
     catalog_run.add_argument("--id-regex", default=None)
     catalog_run.add_argument("--force", action="store_true")
     catalog_run.add_argument("--verbose", action="store_true")
@@ -123,7 +128,7 @@ def dispatch(args: argparse.Namespace) -> int:
     if args.command == "catalog" and args.catalog_command == "run":
         from .catalog import run_catalog
 
-        print(run_catalog(args.protein_fasta, args.cds_fasta, args.reads_dir, args.output_dir, args.database_dir, args.threads, args.evalue, args.dom_evalue, args.epsilon, args.id_regex, args.force, args.verbose))
+        print(run_catalog(args.protein_fasta, args.cds_fasta, args.reads_dir, args.output_dir, args.database_dir, args.threads, args.evalue, args.dom_evalue, args.epsilon, args.id_regex, args.force, args.verbose, duplicate_policy=args.duplicate_policy))
         return 0
     if args.command == "self-test":
         from .selftest import run_selftest

@@ -57,6 +57,18 @@ def run_selftest(workflow: str = "all", fixture_dir: Path | None = None, output_
             threads=threads,
         )
         reports["catalog"] = validate_project(catalog_project)
+        if fixture_dir is None:
+            import csv
+
+            merged = catalog_project / "05_results" / "abundance_merged_with_function.tsv"
+            with merged.open(encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle, delimiter="\t"))
+            expected = {"toy_gene_001_BaiE_final": "BaiE_final",
+                        "toy_gene_002_BaiN_final": "BaiN_final",
+                        "toy_gene_003_BSH_g_final": "BSH_g_final"}
+            if len(rows) != len(expected) or {r["gene_id"]: r["function"] for r in rows} != expected:
+                reports["catalog"]["ok"] = False
+                reports["catalog"]["errors"].append("Unexpected bundled toy gene-to-family assignments")
     return {
         "ok": all(report["ok"] for report in reports.values()),
         "workflow": workflow,

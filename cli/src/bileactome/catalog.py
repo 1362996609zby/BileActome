@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -36,6 +37,7 @@ def run_catalog(
     id_regex: str | None = None,
     force: bool = False,
     verbose: bool = False,
+    duplicate_policy: str = "best",
 ) -> Path:
     if threads < 1 or min(evalue, dom_evalue, epsilon) <= 0:
         raise ValueError("threads must be >= 1; evalue, dom-evalue and epsilon must be > 0")
@@ -48,8 +50,15 @@ def run_catalog(
         raise ValueError("Database verification failed: " + "; ".join(db_report["errors"]))
     _require_tools()
     output_dir = ensure_output_dir(output_dir)
+    if duplicate_policy not in {"best", "first", "all"}:
+        raise ValueError("Invalid duplicate policy")
+    previous = output_dir / "run_manifest.json"
+    if not force and any((output_dir / name).exists() for name in ("02_target_cds", "05_results")):
+        old = json.loads(previous.read_text()) if previous.is_file() else {}
+        if old.get("parameters", {}).get("duplicate_policy") != duplicate_policy:
+            raise ValueError("Legacy or different duplicate policy. Use a new output directory or --force.")
     logger = setup_logging(output_dir / "bileactome_catalog.log", verbose)
-    parameters = {"threads": threads, "evalue": evalue, "dom_evalue": dom_evalue, "epsilon": epsilon, "id_regex": id_regex, "force": force}
+    parameters = {"duplicate_policy": duplicate_policy, "threads": threads, "evalue": evalue, "dom_evalue": dom_evalue, "epsilon": epsilon, "id_regex": id_regex, "force": force}
     inputs = {"protein_fasta": str(protein_fasta), "cds_fasta": str(cds_fasta), "reads_dir": str(reads_dir), "database_dir": str(database_dir), "database_version": db_report["database_version"]}
     manifest = create_manifest(output_dir, "non_redundant_gene_catalog", parameters, inputs)
     save_manifest(output_dir, manifest)
@@ -112,7 +121,7 @@ def run_catalog(
         set_step(manifest, "rpkm", "completed")
 
         set_step(manifest, "merge_abundance", "running")
-        command = [sys.executable, str(_script("step5_merge_abundance_with_function.py")), "--abundance-dir", str(abundance_dir), "--function-map", str(function_map), "--out-xlsx", str(merged_xlsx), "--out-tsv", str(merged_tsv)]
+        command = [sys.executable, str(_script("step5_merge_abundance_with_function.py")), "--abundance-dir", str(abundance_dir), "--function-map", str(function_map), "--out-xlsx", str(merged_xlsx), "--out-tsv", str(merged_tsv), "--duplicate-policy", duplicate_policy]
         if force:
             command.append("--force")
         if not nonempty(merged_xlsx) or force:
