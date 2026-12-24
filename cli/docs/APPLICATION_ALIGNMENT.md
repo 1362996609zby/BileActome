@@ -8,7 +8,7 @@ Checked on 2026-10-12.
 |---|---|---|
 | Software name | BileActome Microbial Bile Acid Metabolism Gene Annotation and Abundance Analysis Software | English translation in public files |
 | Short name | BileActome | `bileactome` CLI, Python and Conda package |
-| Version | V1.0 | Original package version `1.0.0`; open-license patch `1.0.1` |
+| Version | V1.0 | Original package version `1.0.0`; open-license patch `1.0.1`, catalog fix `1.0.2` |
 | Copyright holder | China Agricultural University | Copyright statement |
 | Development completion date | 2026-09-01 | Retained in NOTICE |
 | Development mode | Independent development | Publication authorship does not establish ownership of every CLI component |

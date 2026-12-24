@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bileactome"
-version = "1.0.1"
+version = "1.0.2"
 description = "Command-line annotation and abundance analysis software for microbial bile acid metabolism genes"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"

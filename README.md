@@ -1,6 +1,6 @@
 # BileActome
 
-> **CLI release:** [BileActome CLI 1.0.1](https://github.com/1362996609zby/BileActome/releases/tag/cli-v1.0.1) provides an installable Linux command-line package. See [CLI installation and usage](#bileactome-cli-101). All original paper-release resources and instructions below are retained. The CC BY 4.0 badge applies to those paper resources; the CLI has a separate [license](cli/LICENSE).
+> **CLI release:** [BileActome CLI 1.0.2](https://github.com/1362996609zby/BileActome/releases/tag/cli-v1.0.2) provides an installable Linux command-line package. See [CLI installation and usage](#bileactome-cli-102). All original paper-release resources and instructions below are retained. The CC BY 4.0 badge applies to those paper resources; the CLI has a separate [license](cli/LICENSE).
 
 > **BileActome is an open, curated, HMM-based database and workflow framework for annotating microbial bile acid metabolism genes from genomes, metagenome-assembled genomes (MAGs), isolate whole-genome sequences (WGS), and non-redundant metagenomic gene catalogs.**
 
@@ -137,7 +137,7 @@ Copyright, developer, institutional-affiliation, publication, and third-party-ma
 
 You are free to use, share, and adapt the licensed material, including for commercial purposes, provided that appropriate credit is given, a link to the license is provided, and any changes are indicated. Third-party data, database identifiers, software dependencies, and other externally sourced materials remain subject to the terms and licenses of their respective providers.
 
-## BileActome CLI 1.0.1
+## BileActome CLI 1.0.2
 
 The new [CLI distribution](cli/README.md) packages the original 27 HMMs and
 toy data with dependency checks, database checksum verification, run
@@ -146,17 +146,17 @@ terminal logo. It does not replace the paper workflows above or change
 the licenses of the original resources. Linux x86_64 (including WSL2)
 is the currently validated platform.
 
-### Catalog multi-hit correction (1.0.1 build 1 patch)
+### Catalog multi-hit correction (CLI 1.0.2)
 
 The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
-listed family. This checkout defaults to `--duplicate-policy best`. Check
+listed family. Version 1.0.2 defaults to `--duplicate-policy best`. Check
 `bileactome catalog run --help` for this option before reanalysis.
 Step 2 keeps one representative domain per gene and family. Step 5 ranks
 full-sequence E-value (ascending), full bit score (descending), independent
 domain E-value (ascending), domain bit score (descending), then family name
 for exact ties. This is a ranking rule, not experimental confirmation of function.
 The map retains alternative families. The merged table contains only gene ID,
-function and sample abundances. Use `first` to reproduce build 0. With `all`,
+function and sample abundances. Use `first` to reproduce 1.0.1 build 0. With `all`,
 each family receives the full gene abundance and sums can double count genes.
 
 Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone
@@ -169,9 +169,9 @@ two-column map alone cannot recover the best hit. MAG counting is unchanged.
 For the published source archive, create an isolated environment first:
 
 ```bash
-curl -fL -o bileactome-1.0.1.tar.gz https://github.com/1362996609zby/BileActome/releases/download/cli-v1.0.1/bileactome-1.0.1.tar.gz
-tar -xzf bileactome-1.0.1.tar.gz
-cd bileactome-1.0.1
+curl -fL -o bileactome-1.0.2.tar.gz https://github.com/1362996609zby/BileActome/releases/download/cli-v1.0.2/bileactome-1.0.2.tar.gz
+tar -xzf bileactome-1.0.2.tar.gz
+cd bileactome-1.0.2
 mamba env create -f environment.yml --strict-channel-priority
 conda activate bileactome
 python -m pip install . --no-deps
@@ -183,14 +183,14 @@ bileactome self-test --workflow all
 `pip` alone does not install HMMER, Prodigal, or Bowtie2. The supplied
 environment provides these executables and Python dependencies. Supported
 constraints include Python 3.10-3.12, Bash 4+, HMMER 3.4.x, Prodigal
-2.6.x (>=2.6.3), and Bowtie2 2.5.x (>=2.5.4). The release was validated
-with Python 3.11, HMMER 3.4, Prodigal 2.6.3, and Bowtie2 2.5.4.
+2.6.x (>=2.6.3), and Bowtie2 2.5.x (>=2.5.4). The 1.0.2 release was tested
+with Python 3.12, HMMER 3.4, Prodigal 2.6.3, and Bowtie2 2.5.5.
 See [the pinned reference environment](cli/environment.release.yml).
 
-Install from Bioconda and check the build with `conda list bileactome`:
+Once 1.0.2 appears in the Bioconda index, install it with
 
 ```bash
-mamba create -n bileactome --strict-channel-priority -c conda-forge -c bioconda bileactome=1.0.1
+mamba create -n bileactome --strict-channel-priority -c conda-forge -c bioconda bileactome=1.0.2
 conda activate bileactome
 ```
 
@@ -209,7 +209,7 @@ After confirmed publication, install in an isolated Linux environment:
 ```bash
 mamba create -n bileactome-pip --strict-channel-priority -c conda-forge -c bioconda python=3.11 pip 'bash>=4' 'hmmer>=3.4,<3.5' 'prodigal>=2.6.3,<2.7' 'bowtie2>=2.5.4,<2.6'
 conda activate bileactome-pip
-python -m pip install bileactome==1.0.1
+python -m pip install bileactome==1.0.2
 bileactome doctor --workflow all
 bileactome db verify
 bileactome self-test --workflow all

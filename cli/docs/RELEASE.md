@@ -1,4 +1,4 @@
-# BileActome CLI V1.0 / package 1.0.1 release preparation
+# BileActome CLI V1.0 / package 1.0.2 release preparation
 
 Copyright holder: China Agricultural University.
 Software name: BileActome Microbial Bile Acid Metabolism Gene Annotation and Abundance Analysis Software.
@@ -36,7 +36,7 @@ micromamba create -p /path/to/release-env -f environment.release.yml
 micromamba run -p /path/to/release-env python -m pip install build pytest twine
 micromamba run -p /path/to/release-env python -m build --outdir /path/to/work/dist
 micromamba run -p /path/to/release-env python -m twine check /path/to/work/dist/*
-micromamba run -p /path/to/release-env python -m pip install --no-deps /path/to/work/dist/bileactome-1.0.1-py3-none-any.whl
+micromamba run -p /path/to/release-env python -m pip install --no-deps /path/to/work/dist/bileactome-1.0.2-py3-none-any.whl
 # Run outside the repository so the test must use installed package data.
 cd /path/to/work
 micromamba run -p /path/to/release-env bileactome db verify
@@ -68,21 +68,21 @@ the recipe to submit unchanged to Bioconda.
 Project and collaboration contacts: Bing Wang (wangb@cau.edu.cn) and Boyan Zhang
 (1362996609zby@gmail.com). Version 1.0.1 switches the original CLI framework
 from the historical custom license to BSD-3-Clause to facilitate adoption.
-Preserve existing 1.0.0 release assets; publish new immutable 1.0.1 assets.
+Preserve existing 1.0.0 and 1.0.1 assets and publish immutable 1.0.2 assets.
 Public README, licenses, CLI messages, recipe and release notes are in English.
 The domestic application retains its original language and name; the English
 product name is a translation for distribution.
 
-1. Publish the exact validated source archive (`bileactome-1.0.1.tar.gz`) as
-   an immutable GitHub release asset (tag `cli-v1.0.1`). PyPI publication
+1. Publish the exact validated source archive (`bileactome-1.0.2.tar.gz`) as
+   an immutable GitHub release asset (tag `cli-v1.0.2`). PyPI publication
    remains deferred. A clearly marked CLI release avoids
    inheriting the paper repository's blanket CC BY declaration for new code.
 2. Generate the public recipe from the actual archive and its public URL:
 
 ```bash
 python tools/prepare_recipe.py \
-  --archive /path/to/bileactome-1.0.1.tar.gz \
-  --url https://github.com/1362996609zby/BileActome/releases/download/cli-v1.0.1/bileactome-1.0.1.tar.gz \
+  --archive /path/to/bileactome-1.0.2.tar.gz \
+  --url https://github.com/1362996609zby/BileActome/releases/download/cli-v1.0.2/bileactome-1.0.2.tar.gz \
   --output /path/to/submission/recipes/bileactome/meta.yaml
 ```
 
@@ -103,7 +103,7 @@ Target command after acceptance (not currently available):
 
 ```bash
 mamba create -n bileactome --strict-channel-priority \
-  -c conda-forge -c bioconda bileactome=1.0.1
+  -c conda-forge -c bioconda bileactome=1.0.2
 conda activate bileactome
 bileactome
 bileactome license

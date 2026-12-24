@@ -1,5 +1,5 @@
 {% set name = "bileactome" %}
-{% set version = "1.0.1" %}
+{% set version = "1.0.2" %}
 
 package:
   name: {{ name }}
@@ -47,6 +47,7 @@ test:
     - bileactome license
     - bileactome db verify
     - bileactome doctor --workflow all
+    - bileactome self-test --workflow catalog --threads 1
     - python -c "from bileactome.selftest import locate_fixture, locate_mag_fixture; assert (locate_mag_fixture(locate_fixture()) / 'toy_genome.fna').is_file()"
 
 about:

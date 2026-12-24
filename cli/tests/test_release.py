@@ -35,7 +35,7 @@ def test_version_is_one_line(capsys):
         main(["--version"])
     assert exc.value.code == 0
     captured = capsys.readouterr()
-    assert captured.out == "BileActome 1.0.1\n"
+    assert captured.out == "BileActome 1.0.2\n"
     assert captured.err == ""
 
 

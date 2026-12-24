@@ -1,3 +1,15 @@
+# BileActome CLI 1.0.2
+
+Catalog runs now assign each multi-hit gene to the family with the lowest full-sequence E-value. Ties are resolved by higher full-sequence bit score, lower independent domain E-value, higher domain bit score and finally family name. This fixes the bundled BaiN example previously assigned to BaiCD.
+
+- The Step 2 map retains per-family scores and alignment coordinates. The merged abundance table keeps its existing columns.
+- Use `--duplicate-policy best` (default), `first` to reproduce 1.0.1, or `all` to retain every family with the full gene abundance. The last option can inflate family totals.
+- The run manifest records the policy. The bundled self-test checks gene assignments. MAG counting, the 27 HMMs and the abundance formulas are unchanged.
+
+For reanalysis, use a fresh output directory. With unchanged inputs and thresholds, standalone users can regenerate Step 2 from saved domtblout files and reuse Step 4 RPKM for Steps 5 and 6 after confirming the extracted CDS are identical. A two-column map alone cannot resolve ambiguous hits.
+
+Download the named wheel or source archive below. External tools include Bash, HMMER, Bowtie2 and Prodigal. See the [installation instructions](https://github.com/1362996609zby/BileActome/tree/cli-v1.0.2/cli).
+
 # BileActome CLI 1.0.1
 
 This patch release adopts the OSI-approved BSD-3-Clause license for original

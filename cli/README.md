@@ -4,7 +4,7 @@ BileActome is a Linux command-line software package for annotating microbial bil
 
 Software name: BileActome Microbial Bile Acid Metabolism Gene Annotation and Abundance Analysis Software.
 Copyright holder: China Agricultural University. Application-material version:
-V1.0; package version: 1.0.1. This is the CLI distribution; the paper-release
+V1.0; package version: 1.0.2. This is the CLI distribution; the paper-release
 resources are available separately in the original GitHub repository.
 
 ## Installation
@@ -17,11 +17,10 @@ bileactome doctor
 bileactome db verify
 ```
 
-The official Bioconda package is being prepared and is not yet published.
-The intended command after review and acceptance is:
+Once 1.0.2 appears in the Bioconda index, install it with
 
 ```bash
-mamba create -n bileactome --strict-channel-priority -c conda-forge -c bioconda bileactome=1.0.1
+mamba create -n bileactome --strict-channel-priority -c conda-forge -c bioconda bileactome=1.0.2
 ```
 
 Runtime dependencies: Python 3.10–3.12, Bash 4+, HMMER 3.4.x, Prodigal 2.6.x
@@ -102,17 +101,17 @@ changing inputs or thresholds. See [docs/RELEASE.md](docs/RELEASE.md) for local
 Conda builds, release archive hashes, license notices and Bioconda PR
 preparation.
 
-### Catalog multi-hit correction (1.0.1 build 1 patch)
+### Catalog multi-hit correction (CLI 1.0.2)
 
 The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
-listed family. This checkout defaults to `--duplicate-policy best`. Check
+listed family. Version 1.0.2 defaults to `--duplicate-policy best`. Check
 `bileactome catalog run --help` for this option before reanalysis.
 Step 2 keeps one representative domain per gene and family. Step 5 ranks
 full-sequence E-value (ascending), full bit score (descending), independent
 domain E-value (ascending), domain bit score (descending), then family name
 for exact ties. This is a ranking rule, not experimental confirmation of function.
 The map retains alternative families. The merged table contains only gene ID,
-function and sample abundances. Use `first` to reproduce build 0. With `all`,
+function and sample abundances. Use `first` to reproduce 1.0.1 build 0. With `all`,
 each family receives the full gene abundance and sums can double count genes.
 
 Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone

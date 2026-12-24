@@ -662,17 +662,17 @@ gene0002   BSH_G       0.00       3.14       1.23
 ### Notes
 
 - The default `inner` join keeps only genes with functional annotation.
-### Catalog multi-hit correction (1.0.1 build 1 patch)
+### Catalog multi-hit correction (CLI 1.0.2)
 
 The original 1.0.1 archives and Bioconda build 0 select the first alphabetically
-listed family. This checkout defaults to `--duplicate-policy best`. Check
+listed family. Version 1.0.2 defaults to `--duplicate-policy best`. Check
 `bileactome catalog run --help` for this option before reanalysis.
 Step 2 keeps one representative domain per gene and family. Step 5 ranks
 full-sequence E-value (ascending), full bit score (descending), independent
 domain E-value (ascending), domain bit score (descending), then family name
 for exact ties. This is a ranking rule, not experimental confirmation of function.
 The map retains alternative families. The merged table contains only gene ID,
-function and sample abundances. Use `first` to reproduce build 0. With `all`,
+function and sample abundances. Use `first` to reproduce 1.0.1 build 0. With `all`,
 each family receives the full gene abundance and sums can double count genes.
 
 Use a fresh output directory. With unchanged inputs, thresholds and IDs, standalone
